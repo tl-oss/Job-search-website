@@ -1,0 +1,139 @@
+{% extends 'base.html' %}
+
+{% block title %}公司列表 - 智聘网{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <h2 class="section-title mb-4">
+        <i class="bi bi-building me-2"></i>探索企业
+    </h2>
+    
+    <div class="filter-bar">
+        <form action="{{ url_for('company_list') }}" method="get" class="row g-3">
+            <div class="col-md-5">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-search"></i></span>
+                    <input type="text" class="form-control" name="keyword" placeholder="搜索公司名称、行业" value="{{ form.keyword.data or '' }}">
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-geo-alt"></i></span>
+                    <input type="text" class="form-control" name="city" placeholder="所在城市" value="{{ form.city.data or '' }}">
+                </div>
+            </div>
+            <div class="col-md-3">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="bi bi-search me-1"></i>搜索公司
+                </button>
+            </div>
+        </form>
+    </div>
+    
+    <div class="mb-4">
+        <p class="text-muted mb-0">
+            共找到 <strong style="color: var(--primary-color);">{{ companies.total }}</strong> 家企业
+        </p>
+    </div>
+    
+    {% if companies.items %}
+    <div class="row">
+        {% for company in companies.items %}
+        <div class="col-lg-4 col-md-6 mb-4">
+            <div class="company-card h-100" onclick="window.location.href='{{ url_for('company_detail', company_id=company.id) }}'">
+                <div class="d-flex align-items-start mb-3">
+                    <div class="company-logo m-0" style="width: 64px; height: 64px; font-size: 1.5rem;">
+                        {{ company.name[0] }}
+                    </div>
+                    <div class="ms-3 text-start flex-grow-1">
+                        <h5 class="company-name mb-1">{{ company.name }}</h5>
+                        <p class="company-info mb-1">
+                            {% if company.industry %}{{ company.industry }}{% endif %}
+                        </p>
+                        <p class="company-info mb-0">
+                            {% if company.company_type %}{{ company.company_type }}{% endif %}
+                            {% if company.size %} · {{ company.size }}{% endif %}
+                        </p>
+                        {% if company.verified %}
+                        <span class="badge bg-success mt-1"><i class="bi bi-check-circle me-1"></i>已认证</span>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if company.description %}
+                <p class="text-muted text-start small mb-3" style="display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">
+                    {{ company.description }}
+                </p>
+                {% endif %}
+                <div class="d-flex justify-content-between align-items-center pt-3 border-top">
+                    <span class="company-job-count">
+                        <i class="bi bi-briefcase me-1"></i>
+                        {{ company.jobs|selectattr('status', 'equalto', '开放')|list|length }} 个在招职位
+                    </span>
+                    {% if company.city %}
+                    <small class="text-muted"><i class="bi bi-geo-alt me-1"></i>{{ company.city }}</small>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        {% endfor %}
+    </div>
+    
+    {% if companies.pages > 1 %}
+    <nav aria-label="Page navigation">
+        <ul class="pagination">
+            {% if companies.has_prev %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('company_list', page=companies.prev_num, keyword=form.keyword.data, city=form.city.data) }}">
+                    <i class="bi bi-chevron-left"></i>
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link"><i class="bi bi-chevron-left"></i></span>
+            </li>
+            {% endif %}
+            
+            {% for page_num in companies.iter_pages(left_edge=1, right_edge=1, left_current=2, right_current=3) %}
+                {% if page_num %}
+                    {% if companies.page == page_num %}
+                    <li class="page-item active">
+                        <span class="page-link">{{ page_num }}</span>
+                    </li>
+                    {% else %}
+                    <li class="page-item">
+                        <a class="page-link" href="{{ url_for('company_list', page=page_num, keyword=form.keyword.data, city=form.city.data) }}">{{ page_num }}</a>
+                    </li>
+                    {% endif %}
+                {% else %}
+                    <li class="page-item disabled">
+                        <span class="page-link">...</span>
+                    </li>
+                {% endif %}
+            {% endfor %}
+            
+            {% if companies.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="{{ url_for('company_list', page=companies.next_num, keyword=form.keyword.data, city=form.city.data) }}">
+                    <i class="bi bi-chevron-right"></i>
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item disabled">
+                <span class="page-link"><i class="bi bi-chevron-right"></i></span>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
+    {% else %}
+    <div class="empty-state">
+        <i class="bi bi-building"></i>
+        <h5>没有找到匹配的公司</h5>
+        <p>试试其他关键词或城市吧</p>
+        <a href="{{ url_for('company_list') }}" class="btn btn-primary">
+            <i class="bi bi-arrow-counterclockwise me-1"></i>查看全部公司
+        </a>
+    </div>
+    {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,166 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ company.name }} - 智聘网{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-decoration-none">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('company_list') }}" class="text-decoration-none">公司列表</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ company.name }}</li>
+        </ol>
+    </nav>
+    
+    <div class="detail-section mb-4">
+        <div class="row">
+            <div class="col-md-9">
+                <div class="d-flex align-items-start">
+                    <div class="company-logo" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                        {{ company.name[0] }}
+                    </div>
+                    <div class="ms-4">
+                        <h2 class="detail-title mb-2">{{ company.name }}</h2>
+                        <p class="text-muted mb-2">
+                            {% if company.industry %}{{ company.industry }}{% endif %}
+                            {% if company.company_type %} · {{ company.company_type }}{% endif %}
+                            {% if company.size %} · {{ company.size }}{% endif %}
+                            {% if company.verified %}
+                            <span class="badge bg-success ms-2"><i class="bi bi-check-circle me-1"></i>已认证</span>
+                            {% endif %}
+                        </p>
+                        <div class="text-muted small">
+                            {% if company.city %}
+                            <span class="me-3"><i class="bi bi-geo-alt me-1"></i>{{ company.city }}</span>
+                            {% endif %}
+                            {% if company.website %}
+                            <span class="me-3"><i class="bi bi-globe me-1"></i><a href="{{ company.website }}" target="_blank" class="text-decoration-none">{{ company.website }}</a></span>
+                            {% endif %}
+                            {% if company.phone %}
+                            <span><i class="bi bi-telephone me-1"></i>{{ company.phone }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-3 text-end">
+                <div class="stats-number text-primary fs-1 mb-1">{{ jobs|length }}</div>
+                <div class="text-muted">在招职位</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="detail-section">
+                <h5 class="sidebar-title"><i class="bi bi-file-earmark-text me-2"></i>公司简介</h5>
+                {% if company.description %}
+                <p class="text-muted" style="line-height: 2;">{{ company.description|replace('\n', '<br>')|safe }}</p>
+                {% else %}
+                <p class="text-muted">暂无公司简介</p>
+                {% endif %}
+                
+                {% if company.address %}
+                <h5 class="sidebar-title mt-4"><i class="bi bi-geo-alt me-2"></i>公司地址</h5>
+                <p class="text-muted"><i class="bi bi-geo-alt-fill text-danger me-2"></i>{{ company.address }}</p>
+                {% endif %}
+            </div>
+            
+            <div class="detail-section">
+                <h5 class="sidebar-title d-flex justify-content-between align-items-center">
+                    <span><i class="bi bi-briefcase me-2"></i>在招职位</span>
+                    <span class="badge bg-primary rounded-pill">{{ jobs|length }}</span>
+                </h5>
+                
+                {% if jobs %}
+                    {% for job in jobs %}
+                    <div class="job-card mb-3" onclick="window.location.href='{{ url_for('job_detail', job_id=job.id) }}'">
+                        <div class="d-flex justify-content-between align-items-center">
+                            <div>
+                                <h6 class="job-title mb-1">{{ job.title }}</h6>
+                                <div class="job-meta mb-0">
+                                    <span class="job-salary">{{ job.get_salary_display() }}</span>
+                                    <span class="ms-3"><i class="bi bi-geo-alt me-1"></i>{{ job.city }}</span>
+                                    {% if job.experience %}
+                                    <span class="ms-3"><i class="bi bi-bag me-1"></i>{{ job.experience }}</span>
+                                    {% endif %}
+                                    {% if job.education %}
+                                    <span class="ms-3"><i class="bi bi-mortarboard me-1"></i>{{ job.education }}</span>
+                                    {% endif %}
+                                </div>
+                            </div>
+                            <div>
+                                <span class="badge rounded-pill bg-light text-dark">{{ job.job_type }}</span>
+                            </div>
+                        </div>
+                    </div>
+                    {% endfor %}
+                {% else %}
+                    <div class="empty-state py-4">
+                        <i class="bi bi-briefcase fs-1"></i>
+                        <h5 class="mt-2">暂无在招职位</h5>
+                        <p class="text-muted mb-0">请关注其他公司或稍后再来查看</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            {% if current_user.is_authenticated and current_user.is_company() and current_user.company.id == company.id %}
+            <div class="apply-card mb-4">
+                <h5 class="mb-3">管理您的企业</h5>
+                <p class="mb-4 opacity-90">发布新职位或编辑企业信息</p>
+                <div class="d-grid gap-2">
+                    <a href="{{ url_for('create_job') }}" class="btn">
+                        <i class="bi bi-plus-circle me-1"></i>发布新职位
+                    </a>
+                    <a href="{{ url_for('company_profile') }}" class="btn btn-light mt-2">
+                        <i class="bi bi-building-gear me-1"></i>编辑企业信息
+                    </a>
+                </div>
+            </div>
+            {% endif %}
+            
+            <div class="sidebar">
+                <h5 class="sidebar-title"><i class="bi bi-info-circle me-2"></i>工商信息</h5>
+                <table class="table table-sm table-borderless text-muted small">
+                    <tr>
+                        <td class="w-25">公司名称</td>
+                        <td>{{ company.name }}</td>
+                    </tr>
+                    {% if company.industry %}
+                    <tr>
+                        <td>所属行业</td>
+                        <td>{{ company.industry }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if company.company_type %}
+                    <tr>
+                        <td>公司类型</td>
+                        <td>{{ company.company_type }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if company.size %}
+                    <tr>
+                        <td>公司规模</td>
+                        <td>{{ company.size }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if company.city %}
+                    <tr>
+                        <td>所在城市</td>
+                        <td>{{ company.city }}</td>
+                    </tr>
+                    {% endif %}
+                    {% if company.website %}
+                    <tr>
+                        <td>官方网站</td>
+                        <td><a href="{{ company.website }}" target="_blank" class="text-decoration-none">访问官网</a></td>
+                    </tr>
+                    {% endif %}
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

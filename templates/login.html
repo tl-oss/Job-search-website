@@ -1,0 +1,93 @@
+{% extends 'base.html' %}
+
+{% block title %}登录 - 智聘网{% endblock %}
+
+{% block content %}
+<div class="container">
+    <div class="auth-card">
+        <h2 class="auth-title">欢迎回来</h2>
+        <p class="auth-subtitle">登录您的智聘网账号</p>
+        
+        <form method="POST">
+            {{ form.hidden_tag() }}
+            
+            <div class="mb-3">
+                <label for="email" class="form-label">邮箱地址</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                    {% if form.email.errors %}
+                        {{ form.email(class="form-control is-invalid") }}
+                        <div class="invalid-feedback">
+                            {% for error in form.email.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        {{ form.email(class="form-control", placeholder="请输入邮箱地址") }}
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="mb-3">
+                <label for="password" class="form-label">密码</label>
+                <div class="input-group">
+                    <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                    {% if form.password.errors %}
+                        {{ form.password(class="form-control is-invalid") }}
+                        <div class="invalid-feedback">
+                            {% for error in form.password.errors %}
+                                {{ error }}
+                            {% endfor %}
+                        </div>
+                    {% else %}
+                        {{ form.password(class="form-control", placeholder="请输入密码") }}
+                    {% endif %}
+                </div>
+            </div>
+            
+            <div class="mb-4">
+                <div class="form-check">
+                    {{ form.remember_me(class="form-check-input") }}
+                    <label class="form-check-label" for="remember_me">
+                        {{ form.remember_me.label.text }}
+                    </label>
+                </div>
+            </div>
+            
+            <div class="d-grid gap-2">
+                {{ form.submit(class="btn btn-primary btn-lg") }}
+            </div>
+        </form>
+        
+        <hr class="my-4">
+        
+        <div class="text-center">
+            <p class="text-muted mb-2">还没有账号？</p>
+            <div class="d-grid gap-2">
+                <a href="{{ url_for('register_jobseeker') }}" class="btn btn-outline-primary">
+                    <i class="bi bi-person me-2"></i>求职者注册
+                </a>
+                <a href="{{ url_for('register_company') }}" class="btn btn-outline-secondary">
+                    <i class="bi bi-building me-2"></i>企业注册
+                </a>
+            </div>
+        </div>
+        
+        <div class="mt-4 p-3 bg-light rounded">
+            <h6 class="fw-bold mb-2"><i class="bi bi-info-circle me-2"></i>测试账号</h6>
+            <div class="row g-2 text-muted small">
+                <div class="col-md-6">
+                    <strong>求职者：</strong><br>
+                    zhangsan@example.com<br>
+                    密码：123456
+                </div>
+                <div class="col-md-6">
+                    <strong>企业：</strong><br>
+                    hr@alibaba.com<br>
+                    密码：123456
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

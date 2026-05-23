@@ -1,0 +1,241 @@
+{% extends 'base.html' %}
+
+{% block title %}管理仪表盘 - 智聘网{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-3">
+            <div class="sidebar sticky-top" style="top: 90px;">
+                <div class="text-center mb-4">
+                    <div class="company-logo mx-auto mb-3" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                        {{ current_user.company.name[0] }}
+                    </div>
+                    <h5 class="fw-bold mb-1">{{ current_user.company.name }}</h5>
+                    {% if current_user.company.verified %}
+                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>已认证</span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>未认证</span>
+                    {% endif %}
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{{ url_for('company_dashboard') }}" class="list-group-item list-group-item-action active" aria-current="true">
+                        <i class="bi bi-speedometer2 me-2"></i>管理仪表盘
+                    </a>
+                    <a href="{{ url_for('company_profile') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-building-gear me-2"></i>企业信息
+                    </a>
+                    <a href="{{ url_for('create_job') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-plus-circle me-2"></i>发布新职位
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-9">
+            <h2 class="section-title mb-4">
+                <i class="bi bi-speedometer2 me-2"></i>管理仪表盘
+            </h2>
+            
+            <div class="row g-3 mb-4">
+                <div class="col-md-3 col-6">
+                    <div class="stats-card">
+                        <div class="stats-number">{{ stats.total_jobs }}</div>
+                        <div class="stats-label">总职位数</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stats-card text-success">
+                        <div class="stats-number">{{ stats.open_jobs }}</div>
+                        <div class="stats-label">在招职位</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stats-card text-info">
+                        <div class="stats-number">{{ stats.total_applications }}</div>
+                        <div class="stats-label">总申请数</div>
+                    </div>
+                </div>
+                <div class="col-md-3 col-6">
+                    <div class="stats-card text-warning">
+                        <div class="stats-number">{{ stats.pending }}</div>
+                        <div class="stats-label">待处理</div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="detail-section mb-4">
+                <div class="d-flex justify-content-between align-items-center mb-3">
+                    <h5 class="sidebar-title mb-0">
+                        <i class="bi bi-briefcase me-2"></i>职位管理
+                    </h5>
+                    <a href="{{ url_for('create_job') }}" class="btn btn-primary btn-sm">
+                        <i class="bi bi-plus-circle me-1"></i>发布新职位
+                    </a>
+                </div>
+                
+                {% if jobs %}
+                <div class="table-responsive">
+                    <table class="table table-jobs table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>职位名称</th>
+                                <th>薪资</th>
+                                <th>城市</th>
+                                <th>申请数</th>
+                                <th>浏览量</th>
+                                <th>状态</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for job in jobs %}
+                            <tr>
+                                <td>
+                                    <a href="{{ url_for('job_detail', job_id=job.id) }}" class="text-decoration-none fw-bold">
+                                        {{ job.title }}
+                                    </a>
+                                    <br>
+                                    <small class="text-muted">{{ job.department or '' }} · {{ job.job_type }}</small>
+                                </td>
+                                <td class="text-danger fw-bold">{{ job.get_salary_display() }}</td>
+                                <td>{{ job.city }}</td>
+                                <td>
+                                    <span class="badge bg-primary rounded-pill">{{ job.applications|length }}</span>
+                                </td>
+                                <td class="text-muted">{{ job.views }}</td>
+                                <td>
+                                    {% if job.status == '开放' %}
+                                    <span class="badge bg-success">开放中</span>
+                                    {% else %}
+                                    <span class="badge bg-secondary">已关闭</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <div class="btn-group btn-group-sm">
+                                        <a href="{{ url_for('edit_job', job_id=job.id) }}" class="btn btn-outline-primary">
+                                            <i class="bi bi-pencil"></i>
+                                        </a>
+                                        <form action="{{ url_for('toggle_job_status', job_id=job.id) }}" method="POST" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-warning" onclick="return confirm('确定要{{ '关闭' if job.status == '开放' else '开启' }}该职位吗？');">
+                                                {% if job.status == '开放' %}
+                                                <i class="bi bi-toggle-off"></i>
+                                                {% else %}
+                                                <i class="bi bi-toggle-on"></i>
+                                                {% endif %}
+                                            </button>
+                                        </form>
+                                        <form action="{{ url_for('delete_job', job_id=job.id) }}" method="POST" class="d-inline">
+                                            <button type="submit" class="btn btn-outline-danger" onclick="return confirm('确定要删除该职位吗？此操作不可恢复。');">
+                                                <i class="bi bi-trash"></i>
+                                            </button>
+                                        </form>
+                                    </div>
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="bi bi-briefcase"></i>
+                    <h5 class="mt-2">暂无职位</h5>
+                    <p class="text-muted mb-0">还没有发布任何职位，立即发布您的第一个职位吧！</p>
+                    <a href="{{ url_for('create_job') }}" class="btn btn-primary mt-3">
+                        <i class="bi bi-plus-circle me-1"></i>发布新职位
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+            
+            <div class="detail-section">
+                <h5 class="sidebar-title">
+                    <i class="bi bi-inbox me-2"></i>最新申请
+                </h5>
+                
+                {% if applications %}
+                <div class="table-responsive">
+                    <table class="table table-jobs table-hover align-middle">
+                        <thead>
+                            <tr>
+                                <th>求职者</th>
+                                <th>申请职位</th>
+                                <th>简历</th>
+                                <th>状态</th>
+                                <th>申请时间</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for app in applications[:10] %}
+                            <tr>
+                                <td>
+                                    <div class="d-flex align-items-center">
+                                        <div class="company-logo me-2" style="width: 36px; height: 36px; font-size: 0.9rem;">
+                                            {{ app.jobseeker.name[0] }}
+                                        </div>
+                                        <div>
+                                            <p class="mb-0 fw-bold">{{ app.jobseeker.name }}</p>
+                                            <small class="text-muted">
+                                                {{ app.jobseeker.education or '' }} · {{ app.jobseeker.experience or '' }}
+                                            </small>
+                                        </div>
+                                    </div>
+                                </td>
+                                <td>{{ app.job.title }}</td>
+                                <td>
+                                    {% if app.resume_file %}
+                                    <a href="{{ url_for('download_resume', filename=app.resume_file) }}" class="text-decoration-none">
+                                        <i class="bi bi-file-earmark-arrow-down me-1"></i>{{ app.resume_name or '下载简历' }}
+                                    </a>
+                                    {% else %}
+                                    <span class="text-muted">无简历</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if app.status == '待审阅' %}
+                                    <span class="badge badge-pending">待审阅</span>
+                                    {% elif app.status == '已查看' %}
+                                    <span class="badge badge-reviewed">已查看</span>
+                                    {% elif app.status == '面试邀请' %}
+                                    <span class="badge badge-interview">面试邀请</span>
+                                    {% elif app.status == '录用' %}
+                                    <span class="badge badge-hired">已录用</span>
+                                    {% elif app.status == '不合适' %}
+                                    <span class="badge badge-rejected">不合适</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-muted small">{{ app.applied_at.strftime('%Y-%m-%d') }}</td>
+                                <td>
+                                    <a href="{{ url_for('review_application', application_id=app.id) }}" class="btn btn-sm btn-primary">
+                                        <i class="bi bi-eye me-1"></i>审阅
+                                    </a>
+                                </td>
+                            </tr>
+                            {% if app.cover_letter %}
+                            <tr class="table-light">
+                                <td colspan="6">
+                                    <small class="text-muted">
+                                        <i class="bi bi-chat-left-text me-1"></i>
+                                        <strong>求职信：</strong>{{ app.cover_letter[:100] }}{% if app.cover_letter|length > 100 %}...{% endif %}
+                                    </small>
+                                </td>
+                            </tr>
+                            {% endif %}
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+                {% else %}
+                <div class="empty-state py-4">
+                    <i class="bi bi-inbox"></i>
+                    <h5 class="mt-2">暂无申请</h5>
+                    <p class="text-muted mb-0">还没有收到任何求职申请</p>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

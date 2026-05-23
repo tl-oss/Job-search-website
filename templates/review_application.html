@@ -1,0 +1,171 @@
+{% extends 'base.html' %}
+
+{% block title %}审阅申请 - 智聘网{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-decoration-none">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('company_dashboard') }}" class="text-decoration-none">管理仪表盘</a></li>
+            <li class="breadcrumb-item active" aria-current="page">审阅申请</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="detail-section">
+                <h5 class="sidebar-title">
+                    <i class="bi bi-file-earmark-person me-2"></i>求职者信息
+                </h5>
+                
+                <div class="d-flex align-items-start mb-4">
+                    <div class="company-logo me-4" style="width: 80px; height: 80px; font-size: 2rem;">
+                        {{ application.jobseeker.name[0] }}
+                    </div>
+                    <div class="flex-grow-1">
+                        <h3 class="fw-bold mb-2">{{ application.jobseeker.name }}</h3>
+                        <p class="text-muted mb-2">
+                            {% if application.jobseeker.gender %}{{ application.jobseeker.gender }}{% endif %}
+                            {% if application.jobseeker.age %} · {{ application.jobseeker.age }}岁{% endif %}
+                            {% if application.jobseeker.education %} · {{ application.jobseeker.education }}{% endif %}
+                            {% if application.jobseeker.experience %} · {{ application.jobseeker.experience }}{% endif %}
+                        </p>
+                        {% if application.jobseeker.phone %}
+                        <p class="mb-1"><i class="bi bi-telephone me-2"></i>{{ application.jobseeker.phone }}</p>
+                        {% endif %}
+                        <p class="mb-1"><i class="bi bi-envelope me-2"></i>{{ application.jobseeker.user.email }}</p>
+                        {% if application.jobseeker.city %}
+                        <p class="mb-1"><i class="bi bi-geo-alt me-2"></i>{{ application.jobseeker.city }}</p>
+                        {% endif %}
+                    </div>
+                </div>
+                
+                {% if application.jobseeker.major or application.jobseeker.expected_position or application.jobseeker.expected_salary %}
+                <div class="row g-3 mb-4">
+                    {% if application.jobseeker.major %}
+                    <div class="col-md-4">
+                        <small class="text-muted">专业</small>
+                        <p class="fw-bold mb-0">{{ application.jobseeker.major }}</p>
+                    </div>
+                    {% endif %}
+                    {% if application.jobseeker.expected_position %}
+                    <div class="col-md-4">
+                        <small class="text-muted">期望职位</small>
+                        <p class="fw-bold mb-0">{{ application.jobseeker.expected_position }}</p>
+                    </div>
+                    {% endif %}
+                    {% if application.jobseeker.expected_salary %}
+                    <div class="col-md-4">
+                        <small class="text-muted">期望薪资</small>
+                        <p class="fw-bold mb-0 text-danger">{{ application.jobseeker.expected_salary }}</p>
+                    </div>
+                    {% endif %}
+                </div>
+                {% endif %}
+                
+                {% if application.jobseeker.skills %}
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-gear me-2"></i>技能特长</h6>
+                    <p class="text-muted mb-0">{{ application.jobseeker.skills }}</p>
+                </div>
+                {% endif %}
+                
+                {% if application.jobseeker.self_intro %}
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-person-lines-fill me-2"></i>自我介绍</h6>
+                    <p class="text-muted mb-0" style="white-space: pre-wrap;">{{ application.jobseeker.self_intro }}</p>
+                </div>
+                {% endif %}
+                
+                {% if application.cover_letter %}
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-chat-left-text me-2"></i>求职信</h6>
+                    <div class="bg-light p-3 rounded">
+                        <p class="text-muted mb-0" style="white-space: pre-wrap;">{{ application.cover_letter }}</p>
+                    </div>
+                </div>
+                {% endif %}
+                
+                <div class="mb-4">
+                    <h6 class="fw-bold mb-2"><i class="bi bi-file-earmark-word me-2"></i>简历</h6>
+                    {% if application.resume_file %}
+                    <div class="d-flex align-items-center p-3 bg-light rounded">
+                        <i class="bi bi-file-earmark-word text-primary fs-3 me-3"></i>
+                        <div class="flex-grow-1">
+                            <p class="fw-bold mb-1">{{ application.resume_name }}</p>
+                            <small class="text-muted">申请时上传的简历</small>
+                        </div>
+                        <a href="{{ url_for('download_resume', filename=application.resume_file) }}" class="btn btn-primary">
+                            <i class="bi bi-download me-1"></i>下载简历
+                        </a>
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">该申请者未上传简历</p>
+                    {% endif %}
+                </div>
+                
+                <div class="card bg-light border-0">
+                    <div class="card-body">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <small class="text-muted">申请时间</small>
+                                <p class="fw-bold mb-0">{{ application.applied_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                            </div>
+                            {% if application.reviewed_at %}
+                            <div class="col-md-6">
+                                <small class="text-muted">最后审阅时间</small>
+                                <p class="fw-bold mb-0">{{ application.reviewed_at.strftime('%Y-%m-%d %H:%M') }}</p>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="sidebar mb-4">
+                <h5 class="sidebar-title"><i class="bi bi-briefcase me-2"></i>申请职位</h5>
+                <h6 class="fw-bold mb-2">{{ application.job.title }}</h6>
+                <p class="text-danger fw-bold fs-5 mb-2">{{ application.job.get_salary_display() }}</p>
+                <p class="text-muted small mb-3">
+                    <span class="me-3"><i class="bi bi-geo-alt me-1"></i>{{ application.job.city }}</span>
+                    {% if application.job.experience %}
+                    <span><i class="bi bi-bag me-1"></i>{{ application.job.experience }}</span>
+                    {% endif %}
+                </p>
+                <a href="{{ url_for('job_detail', job_id=application.job.id) }}" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-box-arrow-up-right me-1"></i>查看职位详情
+                </a>
+            </div>
+            
+            <div class="apply-card">
+                <h5 class="mb-3">处理申请</h5>
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="mb-3">
+                        <label for="status" class="form-label fw-bold">处理状态</label>
+                        {{ form.status(class="form-select") }}
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label for="feedback" class="form-label fw-bold">反馈意见</label>
+                        {{ form.feedback(class="form-control", rows=4, placeholder="输入您的反馈意见，将发送给求职者...") }}
+                    </div>
+                    
+                    <div class="d-grid gap-2">
+                        <button type="submit" class="btn btn-light">
+                            <i class="bi bi-check2 me-1"></i>保存反馈
+                        </button>
+                        <a href="{{ url_for('company_dashboard') }}" class="btn btn-outline-light mt-2">
+                            <i class="bi bi-arrow-left me-1"></i>返回仪表盘
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

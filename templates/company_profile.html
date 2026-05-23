@@ -1,0 +1,110 @@
+{% extends 'base.html' %}
+
+{% block title %}企业信息 - 智聘网{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-3">
+            <div class="sidebar sticky-top" style="top: 90px;">
+                <div class="text-center mb-4">
+                    <div class="company-logo mx-auto mb-3" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                        {{ current_user.company.name[0] }}
+                    </div>
+                    <h5 class="fw-bold mb-1">{{ current_user.company.name }}</h5>
+                    {% if current_user.company.verified %}
+                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>已认证</span>
+                    {% else %}
+                    <span class="badge bg-warning text-dark"><i class="bi bi-clock me-1"></i>未认证</span>
+                    {% endif %}
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{{ url_for('company_dashboard') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-speedometer2 me-2"></i>管理仪表盘
+                    </a>
+                    <a href="{{ url_for('company_profile') }}" class="list-group-item list-group-item-action active" aria-current="true">
+                        <i class="bi bi-building-gear me-2"></i>企业信息
+                    </a>
+                    <a href="{{ url_for('create_job') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-plus-circle me-2"></i>发布新职位
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-9">
+            <h2 class="section-title mb-4">
+                <i class="bi bi-building-gear me-2"></i>企业信息
+            </h2>
+            
+            <div class="detail-section">
+                <form method="POST">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row g-3">
+                        <div class="col-md-8">
+                            <label for="name" class="form-label">公司名称 <span class="text-danger">*</span></label>
+                            {% if form.name.errors %}
+                                {{ form.name(class="form-control is-invalid") }}
+                                <div class="invalid-feedback">
+                                    {% for error in form.name.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.name(class="form-control") }}
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="industry" class="form-label">所属行业</label>
+                            {{ form.industry(class="form-select") }}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="company_type" class="form-label">公司类型</label>
+                            {{ form.company_type(class="form-select") }}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="size" class="form-label">公司规模</label>
+                            {{ form.size(class="form-select") }}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="city" class="form-label">所在城市</label>
+                            {{ form.city(class="form-control") }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label">联系电话</label>
+                            {{ form.phone(class="form-control") }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="website" class="form-label">公司官网</label>
+                            {{ form.website(class="form-control", placeholder="https://") }}
+                        </div>
+                        
+                        <div class="col-12">
+                            <label for="address" class="form-label">详细地址</label>
+                            {{ form.address(class="form-control") }}
+                        </div>
+                        
+                        <div class="col-12">
+                            <label for="description" class="form-label">公司简介</label>
+                            {{ form.description(class="form-control", rows=8, placeholder="介绍一下公司的业务、文化、发展历程、团队氛围等...") }}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 pt-3 border-top">
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check2 me-1"></i>保存修改
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

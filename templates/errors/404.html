@@ -1,0 +1,21 @@
+{% extends 'base.html' %}
+
+{% block title %}404 页面未找到 - 智聘网{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="text-center py-5">
+        <div class="display-1 text-muted mb-4">404</div>
+        <h2 class="fw-bold mb-3">页面未找到</h2>
+        <p class="text-muted mb-4">抱歉，您访问的页面不存在或已被删除。</p>
+        <div class="d-grid gap-2 d-sm-flex justify-content-sm-center">
+            <a href="{{ url_for('index') }}" class="btn btn-primary px-4">
+                <i class="bi bi-house me-2"></i>返回首页
+            </a>
+            <a href="{{ url_for('job_list') }}" class="btn btn-outline-secondary px-4">
+                <i class="bi bi-search me-2"></i>浏览职位
+            </a>
+        </div>
+    </div>
+</div>
+{% endblock %}

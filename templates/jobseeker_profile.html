@@ -1,0 +1,150 @@
+{% extends 'base.html' %}
+
+{% block title %}个人资料 - 智聘网{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <div class="row">
+        <div class="col-lg-3">
+            <div class="sidebar sticky-top" style="top: 90px;">
+                <div class="text-center mb-4">
+                    <div class="company-logo mx-auto mb-3" style="width: 100px; height: 100px; font-size: 2.5rem;">
+                        {{ current_user.jobseeker.name[0] }}
+                    </div>
+                    <h5 class="fw-bold mb-1">{{ current_user.jobseeker.name }}</h5>
+                    <p class="text-muted small mb-0">{{ current_user.jobseeker.city or '未设置城市' }}</p>
+                </div>
+                <div class="list-group list-group-flush">
+                    <a href="{{ url_for('jobseeker_dashboard') }}" class="list-group-item list-group-item-action">
+                        <i class="bi bi-speedometer2 me-2"></i>我的仪表盘
+                    </a>
+                    <a href="{{ url_for('jobseeker_profile') }}" class="list-group-item list-group-item-action active" aria-current="true">
+                        <i class="bi bi-person-gear me-2"></i>个人资料
+                    </a>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-9">
+            <h2 class="section-title mb-4">
+                <i class="bi bi-person-gear me-2"></i>个人资料
+            </h2>
+            
+            <div class="detail-section">
+                <form method="POST" enctype="multipart/form-data">
+                    {{ form.hidden_tag() }}
+                    
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label for="name" class="form-label">姓名 <span class="text-danger">*</span></label>
+                            {% if form.name.errors %}
+                                {{ form.name(class="form-control is-invalid") }}
+                                <div class="invalid-feedback">
+                                    {% for error in form.name.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.name(class="form-control") }}
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <label for="gender" class="form-label">性别</label>
+                            {{ form.gender(class="form-select") }}
+                        </div>
+                        
+                        <div class="col-md-3">
+                            <label for="age" class="form-label">年龄</label>
+                            {% if form.age.errors %}
+                                {{ form.age(class="form-control is-invalid") }}
+                                <div class="invalid-feedback">
+                                    {% for error in form.age.errors %}{{ error }}{% endfor %}
+                                </div>
+                            {% else %}
+                                {{ form.age(class="form-control") }}
+                            {% endif %}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="phone" class="form-label">手机号</label>
+                            {{ form.phone(class="form-control") }}
+                        </div>
+                        
+                        <div class="col-md-6">
+                            <label for="email" class="form-label">邮箱</label>
+                            <input type="email" class="form-control" value="{{ current_user.email }}" disabled>
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="education" class="form-label">学历</label>
+                            {{ form.education(class="form-select") }}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="major" class="form-label">专业</label>
+                            {{ form.major(class="form-control") }}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="experience" class="form-label">工作经验</label>
+                            {{ form.experience(class="form-select") }}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="expected_salary" class="form-label">期望薪资</label>
+                            {{ form.expected_salary(class="form-control", placeholder="如：15-25K") }}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="expected_position" class="form-label">期望职位</label>
+                            {{ form.expected_position(class="form-control") }}
+                        </div>
+                        
+                        <div class="col-md-4">
+                            <label for="city" class="form-label">所在城市</label>
+                            {{ form.city(class="form-control") }}
+                        </div>
+                        
+                        <div class="col-12">
+                            <label for="skills" class="form-label">技能特长</label>
+                            {{ form.skills(class="form-control", rows=3, placeholder="如：Python, Java, MySQL, Redis, 项目管理") }}
+                        </div>
+                        
+                        <div class="col-12">
+                            <label for="self_intro" class="form-label">自我介绍</label>
+                            {{ form.self_intro(class="form-control", rows=5, placeholder="介绍一下自己的背景、优势和职业规划...") }}
+                        </div>
+                        
+                        <div class="col-12">
+                            <label for="resume" class="form-label">
+                                <i class="bi bi-file-earmark-word me-1"></i>简历
+                            </label>
+                            {% if current_user.jobseeker.resume_file %}
+                            <div class="mb-2 p-2 bg-light rounded">
+                                <i class="bi bi-file-earmark-check text-success me-2"></i>
+                                已上传简历：{{ current_user.jobseeker.resume_name }}
+                                <small class="text-muted ms-2">重新上传将覆盖原有简历</small>
+                            </div>
+                            {% endif %}
+                            {{ form.resume(class="form-control") }}
+                            <small class="text-muted">支持 PDF、DOC、DOCX、TXT 格式，最大 10MB</small>
+                            {% if form.resume.errors %}
+                            <div class="invalid-feedback d-block">
+                                {% for error in form.resume.errors %}{{ error }}{% endfor %}
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    
+                    <div class="mt-4 pt-3 border-top">
+                        <div class="d-flex justify-content-end">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                <i class="bi bi-check2 me-1"></i>保存修改
+                            </button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

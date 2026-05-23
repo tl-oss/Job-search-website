@@ -1,0 +1,170 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ job.title }} - {{ job.company.name }} - 智聘网{% endblock %}
+
+{% block content %}
+<div class="container py-4">
+    <nav aria-label="breadcrumb">
+        <ol class="breadcrumb">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}" class="text-decoration-none">首页</a></li>
+            <li class="breadcrumb-item"><a href="{{ url_for('job_list') }}" class="text-decoration-none">职位列表</a></li>
+            <li class="breadcrumb-item active" aria-current="page">{{ job.title }}</li>
+        </ol>
+    </nav>
+    
+    <div class="row">
+        <div class="col-lg-8">
+            <div class="detail-section">
+                <div class="detail-header">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h2 class="detail-title mb-2">{{ job.title }}</h2>
+                            <div class="job-salary fs-2 mb-3">{{ job.get_salary_display() }}</div>
+                            <div class="job-meta fs-6">
+                                <span class="badge bg-primary me-2">{{ job.job_type }}</span>
+                                <span class="badge bg-success me-2">{{ job.publish_type }}</span>
+                                {% if job.experience %}
+                                <span><i class="bi bi-bag me-1"></i>{{ job.experience }}</span>
+                                {% endif %}
+                                {% if job.education %}
+                                <span><i class="bi bi-mortarboard me-1"></i>{{ job.education }}</span>
+                                {% endif %}
+                                <span><i class="bi bi-eye me-1"></i>{{ job.views }} 次浏览</span>
+                            </div>
+                        </div>
+                        <div>
+                            {% if current_user.is_authenticated and current_user.is_jobseeker() %}
+                                {% if has_applied %}
+                                <button class="btn btn-secondary" disabled>
+                                    <i class="bi bi-check-circle me-1"></i>已申请
+                                </button>
+                                {% else %}
+                                <a href="{{ url_for('apply_job', job_id=job.id) }}" class="btn btn-primary btn-lg">
+                                    <i class="bi bi-send me-1"></i>立即申请
+                                </a>
+                                {% endif %}
+                            {% elif current_user.is_authenticated and current_user.is_company() %}
+                                {% if job.company_id == current_user.company.id %}
+                                <a href="{{ url_for('edit_job', job_id=job.id) }}" class="btn btn-outline-primary">
+                                    <i class="bi bi-pencil me-1"></i>编辑职位
+                                </a>
+                                {% endif %}
+                            {% else %}
+                            <a href="{{ url_for('login', next=url_for('job_detail', job_id=job.id)) }}" class="btn btn-primary btn-lg">
+                                <i class="bi bi-box-arrow-in-right me-1"></i>登录后申请
+                            </a>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="detail-content">
+                    <h5><i class="bi bi-file-earmark-text me-2"></i>职位描述</h5>
+                    <p>{{ job.description|replace('\n', '<br>')|safe }}</p>
+                    
+                    <h5><i class="bi bi-list-check me-2"></i>任职要求</h5>
+                    <p>{{ job.requirements|replace('\n', '<br>')|safe }}</p>
+                    
+                    {% if job.benefits %}
+                    <h5><i class="bi bi-gift me-2"></i>福利待遇</h5>
+                    <p>{{ job.benefits|replace('\n', '<br>')|safe }}</p>
+                    {% endif %}
+                    
+                    {% if job.address %}
+                    <h5><i class="bi bi-geo-alt me-2"></i>工作地址</h5>
+                    <p><i class="bi bi-geo-alt-fill text-danger me-2"></i>{{ job.address }}</p>
+                    {% endif %}
+                    
+                    {% if job.contact_name or job.contact_phone or job.contact_email %}
+                    <h5><i class="bi bi-telephone me-2"></i>联系方式</h5>
+                    <p>
+                        {% if job.contact_name %}联系人：{{ job.contact_name }}<br>{% endif %}
+                        {% if job.contact_phone %}联系电话：{{ job.contact_phone }}<br>{% endif %}
+                        {% if job.contact_email %}联系邮箱：{{ job.contact_email }}{% endif %}
+                    </p>
+                    {% endif %}
+                    
+                    <div class="mt-4 pt-4 border-top">
+                        <div class="d-flex justify-content-between text-muted small">
+                            <span>发布时间：{{ job.created_at.strftime('%Y-%m-%d') }}</span>
+                            <span>更新时间：{{ job.updated_at.strftime('%Y-%m-%d') }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="col-lg-4">
+            <div class="sidebar mb-4">
+                <h5 class="sidebar-title"><i class="bi bi-building me-2"></i>公司信息</h5>
+                <div class="text-center mb-3">
+                    <div class="company-logo mx-auto" style="width: 80px; height: 80px; font-size: 2rem;">
+                        {{ job.company.name[0] }}
+                    </div>
+                    <h5 class="mt-2 mb-1">{{ job.company.name }}</h5>
+                    <p class="text-muted small mb-2">
+                        {% if job.company.industry %}{{ job.company.industry }}{% endif %}
+                        {% if job.company.company_type %} · {{ job.company.company_type }}{% endif %}
+                        {% if job.company.size %} · {{ job.company.size }}{% endif %}
+                    </p>
+                    {% if job.company.verified %}
+                    <span class="badge bg-success"><i class="bi bi-check-circle me-1"></i>已认证</span>
+                    {% endif %}
+                </div>
+                <div class="text-muted small mb-3">
+                    {% if job.company.city %}
+                    <p class="mb-1"><i class="bi bi-geo-alt me-2"></i>{{ job.company.city }}</p>
+                    {% endif %}
+                    {% if job.company.website %}
+                    <p class="mb-1"><i class="bi bi-globe me-2"></i><a href="{{ job.company.website }}" target="_blank" class="text-decoration-none">{{ job.company.website }}</a></p>
+                    {% endif %}
+                </div>
+                <a href="{{ url_for('company_detail', company_id=job.company.id) }}" class="btn btn-outline-primary w-100">
+                    <i class="bi bi-building me-1"></i>查看公司主页
+                </a>
+            </div>
+            
+            {% if current_user.is_authenticated and current_user.is_jobseeker() and not has_applied %}
+            <div class="apply-card">
+                <h5 class="mb-3">对这个职位感兴趣？</h5>
+                <p class="mb-4 opacity-90">点击申请，让HR看到你的简历</p>
+                <a href="{{ url_for('apply_job', job_id=job.id) }}" class="btn">
+                    <i class="bi bi-send me-1"></i>立即申请
+                </a>
+            </div>
+            {% elif not current_user.is_authenticated %}
+            <div class="apply-card">
+                <h5 class="mb-3">登录后可申请职位</h5>
+                <p class="mb-4 opacity-90">创建您的简历，一键投递心仪职位</p>
+                <a href="{{ url_for('login', next=url_for('job_detail', job_id=job.id)) }}" class="btn">
+                    <i class="bi bi-box-arrow-in-right me-1"></i>登录申请
+                </a>
+            </div>
+            {% endif %}
+            
+            <div class="sidebar mt-4">
+                <h5 class="sidebar-title"><i class="bi bi-briefcase me-2"></i>该公司其他职位</h5>
+                {% set company_jobs = job.company.jobs|selectattr('status', 'equalto', '开放')|selectattr('id', 'ne', job.id)|list %}
+                {% if company_jobs %}
+                    {% for j in company_jobs[:5] %}
+                    <a href="{{ url_for('job_detail', job_id=j.id) }}" class="text-decoration-none">
+                        <div class="py-2 border-bottom">
+                            <h6 class="mb-1" style="color: var(--text-dark);">{{ j.title }}</h6>
+                            <div class="d-flex justify-content-between small">
+                                <span class="text-danger fw-bold">{{ j.get_salary_display() }}</span>
+                                <span class="text-muted">{{ j.city }}</span>
+                            </div>
+                        </div>
+                    </a>
+                    {% endfor %}
+                    <a href="{{ url_for('company_detail', company_id=job.company.id) }}" class="btn btn-link w-100 mt-2">
+                        查看全部 {{ company_jobs|length }} 个职位
+                    </a>
+                {% else %}
+                    <p class="text-muted text-center py-3 mb-0">暂无其他职位</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
